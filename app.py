@@ -14,6 +14,26 @@ def get_data():
     except json.JSONDecodeError:
         return jsonify({"error": "Invalid JSON format in data file"}), 500
 
+client = MongoClient("mongodb+srv://subham:kokabura@subhamcluster.u8mishu.mongodb.net/?retryWrites=true&w=majority&appName=SubhamCluster")
+db = client["mydatabase"]
+collection = db["todoitems"]
+
+@app.route('/submittodoitem', methods=['POST'])
+def submit_todo():
+    data = request.get_json()
+    item_name = data.get('itemName')
+    item_description = data.get('itemDescription')
+
+    if not item_name or not item_description:
+        return jsonify({"error": "Both fields are required"}), 400
+
+    collection.insert_one({
+        "itemName": item_name,
+        "itemDescription": item_description
+    })
+
+    return jsonify({"message": "To-Do item added successfully!"}), 201
+
 
 if __name__ == '__main__':
     app.run(debug=True)
